@@ -1,0 +1,23 @@
+{
+  "name": "demoqa-playwright-bdd",
+  "version": "1.0.0",
+  "description": "Playwright + TypeScript BDD framework (Gherkin feature files, Page Object Model) for DemoQA practice form",
+  "scripts": {
+    "install:browsers": "playwright install --with-deps",
+    "bddgen": "bddgen",
+    "test": "bddgen && playwright test",
+    "test:smoke": "bddgen && playwright test --grep @smoke",
+    "test:negative": "bddgen && playwright test --grep @negative",
+    "test:chromium": "bddgen && playwright test --project=chromium",
+    "test:headed": "bddgen && playwright test --headed",
+    "test:ui": "bddgen && playwright test --ui",
+    "report": "playwright show-report",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.48.0",
+    "@types/node": "^20.14.0",
+    "playwright-bdd": "^9.2.1",
+    "typescript": "^5.5.0"
+  }
+}
