@@ -1,8 +1,7 @@
-# DemoQA Playwright BDD Framework (TypeScript + Gherkin)
+﻿# Playwright BDD Framework (TypeScript + Gherkin) by Jayson Romel Luib
+https://demoqa.com
 
-Feature-file driven tests for https://demoqa.com/automation-practice-form using
-[`playwright-bdd`](https://github.com/vitalets/playwright-bdd) - Gherkin scenarios run on the
-native Playwright test runner (parallelism, traces, HTML report, fixtures all work as usual).
+Automates the Student Registration Form
 
 ## Structure
 ```
@@ -40,3 +39,8 @@ npm run report            # open HTML report
 1. Add the scenario to a `.feature` file (reuse existing steps where possible).
 2. If a step is new, `npm run bddgen` will list the missing step snippet - paste it into `steps/`.
 3. Put UI logic in the page object, not in the step.
+
+How to run scripts
+
+1. Go to terminal and type npx playwright test
+
