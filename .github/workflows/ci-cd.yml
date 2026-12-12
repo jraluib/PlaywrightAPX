@@ -45,7 +45,7 @@ jobs:
 
       - name: Upload HTML report
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report
           path: playwright-ts/playwright-report/
@@ -53,7 +53,7 @@ jobs:
 
       - name: Upload traces and screenshots
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-test-results
           path: playwright-ts/test-results/
@@ -82,7 +82,7 @@ jobs:
 
       - name: Upload HTML report
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: selenium-html-report
           path: selenium-java/target/surefire-reports/
@@ -91,7 +91,7 @@ jobs:
 
       - name: Upload failure screenshots
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: selenium-screenshots
           path: selenium-java/target/screenshots/
