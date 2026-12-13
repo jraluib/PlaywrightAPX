@@ -1,30 +1,31 @@
-name: CI/CD
+name: Playwright CI/CD
 
 on:
   push:
     branches: [main]
   pull_request:
-  workflow_dispatch:              # "Run workflow" button in the Actions tab
+  workflow_dispatch:
+    inputs:
+      grep:
+        description: 'Only run tests whose title or tag matches this text, e.g. @smoke (empty = run all)'
+        required: false
+        default: ''
   schedule:
     - cron: '0 2 * * *'           # nightly at 02:00 UTC
 
 permissions:
   contents: read
 
-# A newer commit on the same branch cancels the older run
 concurrency:
-  group: ci-cd-${{ github.ref }}
+  group: playwright-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   # ------------------------------------------------------------------ CI
-  playwright:
-    name: Playwright (TypeScript)
+  test:
+    name: Run Playwright BDD tests
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    defaults:
-      run:
-        working-directory: playwright-ts
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -32,77 +33,43 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: playwright-ts/package-lock.json
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Install Playwright browser (with OS libraries)
-        run: npx playwright install --with-deps chromium
+      # playwright.config.ts defines chromium, firefox AND webkit, so all three must be installed
+      - name: Install Playwright browsers (with OS libraries)
+        run: npx playwright install --with-deps
 
-      - name: Run tests
-        run: npx playwright test
+      # "npm test" = "bddgen && playwright test". bddgen turns the .feature files into specs;
+      # .features-gen/ is gitignored, so it does not exist on the runner until this step creates it.
+      - name: Generate and run tests
+        env:
+          GREP: ${{ inputs.grep }}
+        run: npm test -- ${GREP:+--grep "$GREP"}
 
       - name: Upload HTML report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
-          path: playwright-ts/playwright-report/
+          path: playwright-report/
           retention-days: 14
 
-      - name: Upload traces and screenshots
+      - name: Upload traces, screenshots and videos
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
           name: playwright-test-results
-          path: playwright-ts/test-results/
-          if-no-files-found: ignore
-          retention-days: 14
-
-  selenium:
-    name: Selenium (Java)
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    defaults:
-      run:
-        working-directory: selenium-java
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-          cache: maven
-
-      # Chrome is pre-installed on ubuntu-latest; Selenium Manager downloads the matching driver.
-      - name: Run tests (headless)
-        run: mvn -B test -Dbrowser=chrome -Dheadless=true
-
-      - name: Upload HTML report
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: selenium-html-report
-          path: selenium-java/target/surefire-reports/
-          if-no-files-found: ignore
-          retention-days: 14
-
-      - name: Upload failure screenshots
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: selenium-screenshots
-          path: selenium-java/target/screenshots/
+          path: test-results/
           if-no-files-found: ignore
           retention-days: 14
 
   # ------------------------------------------------------------------ CD
-  # Publishes both reports as one website on GitHub Pages (main branch, nightly and manual runs only).
-  publish-reports:
-    name: Publish reports to GitHub Pages
-    needs: [playwright, selenium]
+  # One-time setup: Settings > Pages > Source: GitHub Actions
+  publish-report:
+    name: Publish report to GitHub Pages
+    needs: test
     if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     permissions:
@@ -113,36 +80,10 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Download Playwright report
-        uses: actions/download-artifact@v4
-        continue-on-error: true
+      - uses: actions/download-artifact@v4
         with:
           name: playwright-report
-          path: site/playwright
-
-      - name: Download Selenium report
-        uses: actions/download-artifact@v4
-        continue-on-error: true
-        with:
-          name: selenium-html-report
-          path: site/selenium
-
-      - name: Create landing page
-        run: |
-          mkdir -p site/playwright site/selenium
-          cat > site/index.html <<'HTML'
-          <!DOCTYPE html>
-          <html lang="en">
-          <head><meta charset="utf-8"><title>Test reports</title></head>
-          <body style="font-family: sans-serif; max-width: 40rem; margin: 3rem auto;">
-            <h1>Latest test reports</h1>
-            <ul>
-              <li><a href="playwright/index.html">Playwright report</a></li>
-              <li><a href="selenium/index.html">Selenium (TestNG) report</a></li>
-            </ul>
-          </body>
-          </html>
-          HTML
+          path: site
 
       - uses: actions/configure-pages@v5
 

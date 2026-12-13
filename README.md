@@ -42,5 +42,9 @@ npm run report            # open HTML report
 
 How to run scripts
 
-1. Go to terminal and type npx playwright test
+1. Go to terminal and type npm run test
+
+How to get test results
+1. In Terminal type npx playwright show-report
+2. In folder search for C:\Users\jraluib\IdeaProjects\demoqa-playwright-framework\playwright-rep and open index.html
 
