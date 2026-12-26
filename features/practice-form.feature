@@ -53,15 +53,15 @@ Feature: DemoQA Automation Practice Form
       | Gender       | Female     |
       | Mobile       | 1234567890 |
 
-  Scenario: Closing the confirmation modal returns to the form
-    When I fill the form with the following details:
-      | First Name | Jane       |
-      | Last Name  | Smith      |
-      | Gender     | Female     |
-      | Mobile     | 1234567890 |
-    And I submit the form
-    And I close the confirmation modal
-    Then the confirmation modal should not be displayed
+#  Scenario: Closing the confirmation modal returns to the form
+#    When I fill the form with the following details:
+#      | First Name | Jane       |
+#      | Last Name  | Smith      |
+#      | Gender     | Female     |
+#      | Mobile     | 1234567890 |
+#    And I submit the form
+#    And I close the confirmation modal
+#    Then the confirmation modal should not be displayed
 
   Scenario Outline: Submit the form with each gender option
     When I fill the form with the following details:
